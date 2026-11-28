@@ -467,42 +467,57 @@ __global__ void SparseGridMapperCuda3f_applyJT_kernel(unsigned int size, const u
 #if SPARSE_GRID_MAX_CUBE>16
     if (tx<16)
     {
-        ((volatile float *) readValue+tx)[0] += ((volatile float *) readValue+tx+16)[0];
-        ((volatile float *) readValue+tx)[1] += ((volatile float *) readValue+tx+16)[1];
-        ((volatile float *) readValue+tx)[2] += ((volatile float *) readValue+tx+16)[2];
+        volatile float* cur = (volatile float*)&readValue[tx];
+        volatile float* src = (volatile float*)&readValue[tx + 16];
+        cur[0] += src[0];
+        cur[1] += src[1];
+        cur[2] += src[2];
     }
+    __syncwarp();
 #endif
 #if SPARSE_GRID_MAX_CUBE>8
     if (tx<8)
     {
-        ((volatile float *) readValue+tx)[0] += ((volatile float *) readValue+tx+8)[0];
-        ((volatile float *) readValue+tx)[1] += ((volatile float *) readValue+tx+8)[1];
-        ((volatile float *) readValue+tx)[2] += ((volatile float *) readValue+tx+8)[2];
+        volatile float* cur = (volatile float*)&readValue[tx];
+        volatile float* src = (volatile float*)&readValue[tx + 8];
+        cur[0] += src[0];
+        cur[1] += src[1];
+        cur[2] += src[2];
     }
+    __syncwarp();
 #endif
 #if SPARSE_GRID_MAX_CUBE>4
     if (tx<4)
     {
-        ((volatile float *) readValue+tx)[0] += ((volatile float *) readValue+tx+4)[0];
-        ((volatile float *) readValue+tx)[1] += ((volatile float *) readValue+tx+4)[1];
-        ((volatile float *) readValue+tx)[2] += ((volatile float *) readValue+tx+4)[2];
+        volatile float* cur = (volatile float*)&readValue[tx];
+        volatile float* src = (volatile float*)&readValue[tx + 4];
+        cur[0] += src[0];
+        cur[1] += src[1];
+        cur[2] += src[2];
     }
+    __syncwarp();
 #endif
 #if SPARSE_GRID_MAX_CUBE>2
     if (tx<2)
     {
-        ((volatile float *) readValue+tx)[0] += ((volatile float *) readValue+tx+2)[0];
-        ((volatile float *) readValue+tx)[1] += ((volatile float *) readValue+tx+2)[1];
-        ((volatile float *) readValue+tx)[2] += ((volatile float *) readValue+tx+2)[2];
+        volatile float* cur = (volatile float*)&readValue[tx];
+        volatile float* src = (volatile float*)&readValue[tx + 2];
+        cur[0] += src[0];
+        cur[1] += src[1];
+        cur[2] += src[2];
     }
+    __syncwarp();
 #endif
 #if SPARSE_GRID_MAX_CUBE>1
     if (tx<1)
     {
-        ((volatile float *) readValue+tx)[0] += ((volatile float *) readValue+tx+1)[0];
-        ((volatile float *) readValue+tx)[1] += ((volatile float *) readValue+tx+1)[1];
-        ((volatile float *) readValue+tx)[2] += ((volatile float *) readValue+tx+1)[2];
+        volatile float* cur = (volatile float*)&readValue[tx];
+        volatile float* src = (volatile float*)&readValue[tx + 1];
+        cur[0] += src[0];
+        cur[1] += src[1];
+        cur[2] += src[2];
     }
+    __syncwarp();
 #endif
 
     if (tx<3)
@@ -552,42 +567,57 @@ __global__ void SparseGridMapperCuda3f1_applyJT_kernel(unsigned int size, const 
 #if SPARSE_GRID_MAX_CUBE>16
     if (tx<16)
     {
-        ((volatile float *) readValue+tx)[0] += ((volatile float *) readValue+tx+16)[0];
-        ((volatile float *) readValue+tx)[1] += ((volatile float *) readValue+tx+16)[1];
-        ((volatile float *) readValue+tx)[2] += ((volatile float *) readValue+tx+16)[2];
+        volatile float* cur = (volatile float*)&readValue[tx];
+        volatile float* src = (volatile float*)&readValue[tx + 16];
+        cur[0] += src[0];
+        cur[1] += src[1];
+        cur[2] += src[2];
     }
+    __syncwarp();
 #endif
 #if SPARSE_GRID_MAX_CUBE>8
     if (tx<8)
     {
-        ((volatile float *) readValue+tx)[0] += ((volatile float *) readValue+tx+8)[0];
-        ((volatile float *) readValue+tx)[1] += ((volatile float *) readValue+tx+8)[1];
-        ((volatile float *) readValue+tx)[2] += ((volatile float *) readValue+tx+8)[2];
+        volatile float* cur = (volatile float*)&readValue[tx];
+        volatile float* src = (volatile float*)&readValue[tx + 8];
+        cur[0] += src[0];
+        cur[1] += src[1];
+        cur[2] += src[2];
     }
+    __syncwarp();
 #endif
 #if SPARSE_GRID_MAX_CUBE>4
     if (tx<4)
     {
-        ((volatile float *) readValue+tx)[0] += ((volatile float *) readValue+tx+4)[0];
-        ((volatile float *) readValue+tx)[1] += ((volatile float *) readValue+tx+4)[1];
-        ((volatile float *) readValue+tx)[2] += ((volatile float *) readValue+tx+4)[2];
+        volatile float* cur = (volatile float*)&readValue[tx];
+        volatile float* src = (volatile float*)&readValue[tx + 4];
+        cur[0] += src[0];
+        cur[1] += src[1];
+        cur[2] += src[2];
     }
+    __syncwarp();
 #endif
 #if SPARSE_GRID_MAX_CUBE>2
     if (tx<2)
     {
-        ((volatile float *) readValue+tx)[0] += ((volatile float *) readValue+tx+2)[0];
-        ((volatile float *) readValue+tx)[1] += ((volatile float *) readValue+tx+2)[1];
-        ((volatile float *) readValue+tx)[2] += ((volatile float *) readValue+tx+2)[2];
+        volatile float* cur = (volatile float*)&readValue[tx];
+        volatile float* src = (volatile float*)&readValue[tx + 2];
+        cur[0] += src[0];
+        cur[1] += src[1];
+        cur[2] += src[2];
     }
+    __syncwarp();
 #endif
 #if SPARSE_GRID_MAX_CUBE>1
     if (tx<1)
     {
-        ((volatile float *) readValue+tx)[0] += ((volatile float *) readValue+tx+1)[0];
-        ((volatile float *) readValue+tx)[1] += ((volatile float *) readValue+tx+1)[1];
-        ((volatile float *) readValue+tx)[2] += ((volatile float *) readValue+tx+1)[2];
+        volatile float* cur = (volatile float*)&readValue[tx];
+        volatile float* src = (volatile float*)&readValue[tx + 1];
+        cur[0] += src[0];
+        cur[1] += src[1];
+        cur[2] += src[2];
     }
+    __syncwarp();
 #endif
 
 

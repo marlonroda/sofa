@@ -237,7 +237,7 @@ __device__ CudaVec4<float> inv(CudaVec4<float> a)
 {
     float norm = norm2(a);
     if (norm > 0)
-        return CudaVec4<float>::make(__fdiv_rn(-a.y, norm), __fdiv_rn(-a.y, norm), __fdiv_rn(-a.z, norm), __fdiv_rn(a.w, norm));
+        return CudaVec4<float>::make(__fdiv_rn(-a.x, norm), __fdiv_rn(-a.y, norm), __fdiv_rn(-a.z, norm), __fdiv_rn(a.w, norm));
     return CudaVec4<float>::make(0.0, 0.0, 0.0, 0.0);
 }
 #endif // SOFA_GPU_CUDA_PRECISE
@@ -246,9 +246,9 @@ __device__ CudaVec4<float> inv(CudaVec4<float> a)
 template<>
 __device__ CudaVec4<double> inv(CudaVec4<double> a)
 {
-    float norm = norm2(a);
+    double norm = norm2(a);
     if (norm > 0)
-        return CudaVec4<double>::make(__ddiv_rn(-a.y, norm), __ddiv_rn(-a.y, norm), __ddiv_rn(-a.z, norm), __ddiv_rn(a.w, norm));
+        return CudaVec4<double>::make(__ddiv_rn(-a.x, norm), __ddiv_rn(-a.y, norm), __ddiv_rn(-a.z, norm), __ddiv_rn(a.w, norm));
     return CudaVec4<double>::make(0.0, 0.0, 0.0, 0.0);
 }
 #endif

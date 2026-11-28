@@ -47,6 +47,11 @@ struct TriangleInfo
     //Transformation init_frame; // Mat<2,3,Real>
     CudaVec3<real> init_frame_x;
     CudaVec3<real> init_frame_y;
+
+    real stress;
+    CudaVec3<real> stressVector;
+    real stress2;
+    CudaVec3<real> stressVector2;
 };
 
 template <typename real>
@@ -72,6 +77,7 @@ __global__ void TriangularFEMForceFieldOptimCudaVec3_addForce_kernel(int size, C
 {
     using CudaVec3 = CudaVec3<real>;
     const int triangleID = (blockIdx.x * BSIZE) + threadIdx.x;
+    if (triangleID >= nbTriangles) return;
 
     const GPUTriangleInfo& t = gpuTriangleInfo[triangleID];
     const TriangleInfo<real>& ti = triInfo[triangleID];
@@ -93,9 +99,9 @@ __global__ void TriangularFEMForceFieldOptimCudaVec3_addForce_kernel(int size, C
     ts.frame_y = frame_y;
 
     // compute local displacement (dby = 0 as ab == frame_x)
-    float dbx = ti.bx - dot(frame_x, ab);
-    float dcx = ti.cx - dot(frame_x, ac);
-    float dcy = ti.cy - dot(frame_y, ac);
+    real dbx = ti.bx - dot(frame_x, ab);
+    real dcx = ti.cx - dot(frame_x, ac);
+    real dcy = ti.cy - dot(frame_y, ac);
         
 
     CudaVec3 strain = CudaVec3::make (
@@ -103,7 +109,7 @@ __global__ void TriangularFEMForceFieldOptimCudaVec3_addForce_kernel(int size, C
         ti.bx * dcy,                // (  0, -cx,  0, bx) * (dbx, dby, dcx, dcy)
         ti.bx * dcx - ti.cx * dbx); // (-cx,  cy, bx,  0) * (dbx, dby, dcx, dcy)
 
-    const float gammaXY = (strain.x + strain.y) * gamma;
+    const real gammaXY = (strain.x + strain.y) * gamma;
 
     CudaVec3 stress = CudaVec3::make (
         mu*strain.x + gammaXY,     // (gamma+mu, gamma   ,    0) * strain
@@ -146,6 +152,7 @@ __global__ void TriangularFEMForceFieldOptimCudaVec3_addDForce_kernel(int size, 
 {
     using CudaVec3 = CudaVec3<real>;
     const int triangleID = (blockIdx.x * BSIZE) + threadIdx.x;
+    if (triangleID >= nbTriangles) return;
     
     const GPUTriangleInfo& t = gpuTriangleInfo[triangleID];
     const TriangleInfo<real>& ti = triInfo[triangleID];
@@ -169,7 +176,7 @@ __global__ void TriangularFEMForceFieldOptimCudaVec3_addDForce_kernel(int size, 
     CudaVec3 dstress = CudaVec3::make (
         mu*dstrain.x + gammaXY,    // (gamma+mu, gamma   ,    0) * dstrain
         mu*dstrain.y + gammaXY,    // (gamma   , gamma+mu,    0) * dstrain
-        (float)(0.5)*mu*dstrain.z); // (       0,        0, mu/2) * dstrain
+        (real)(0.5)*mu*dstrain.z); // (       0,        0, mu/2) * dstrain
 
     dstress *= ti.ss_factor * kFactor;
     CudaVec3 dfb = ts.frame_x * (ti.cy * dstress.x - ti.cx * dstress.z)  // (cy,   0, -cx) * dstress
@@ -255,10 +262,10 @@ void TriangularFEMForceFieldOptimCuda3d_addForce(unsigned int size, void* f, con
             nbTriangles,
             (const GPUTriangleInfo*)gpuTriangleInfo,
             gamma, mu
-            ); mycudaDebugError("TriangularFEMForceFieldOptimCuda3f_addForce_kernel"); }
+            ); mycudaDebugError("TriangularFEMForceFieldOptimCuda3d_addForce_kernel"); }
 }
 
-void TriangularFEMForceFieldOptimCuda3d_addDForce(unsigned int size, void* df, const void* dx, float kFactor,
+void TriangularFEMForceFieldOptimCuda3d_addDForce(unsigned int size, void* df, const void* dx, double kFactor,
     const void* triangleState, const void* triangleInfo,
     unsigned int nbTriangles,
     const void* gpuTriangleInfo,
@@ -272,7 +279,7 @@ void TriangularFEMForceFieldOptimCuda3d_addDForce(unsigned int size, void* df, c
         nbTriangles,
         (const GPUTriangleInfo*)gpuTriangleInfo,
         gamma, mu
-        ); mycudaDebugError("TriangularFEMForceFieldOptimCuda3f_addDForce_kernel"); }
+        ); mycudaDebugError("TriangularFEMForceFieldOptimCuda3d_addDForce_kernel"); }
 }
 #endif
 

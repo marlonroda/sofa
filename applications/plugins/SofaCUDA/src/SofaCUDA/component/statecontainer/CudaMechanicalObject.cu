@@ -1375,26 +1375,32 @@ __global__ void MechanicalObjectCudaVec_vDot_kernel(unsigned int n, float* res, 
 #if blockSize >= 64
         //if (blockSize >= 64)
         smem[tid] += smem[tid + 32];
+        __syncwarp();
 #endif
 #if blockSize >= 32
         //if (blockSize >= 32)
         smem[tid] += smem[tid + 16];
+        __syncwarp();
 #endif
 #if blockSize >= 16
         //if (blockSize >= 16)
         smem[tid] += smem[tid + 8];
+        __syncwarp();
 #endif
 #if blockSize >= 8
         //if (blockSize >= 8)
         smem[tid] += smem[tid + 4];
+        __syncwarp();
 #endif
 #if blockSize >= 4
         //if (blockSize >= 4)
         smem[tid] += smem[tid + 2];
+        __syncwarp();
 #endif
 #if blockSize >= 2
         //if (blockSize >= 2)
         smem[tid] += smem[tid + 1];
+        __syncwarp();
 #endif
     }
     if (tid == 0) res[blockIdx.x] = fdata[0];
@@ -1435,26 +1441,32 @@ __global__ void MechanicalObjectCudaVec_vDot_kernel(unsigned int n, double* res,
 #if blockSize >= 64
         //if (blockSize >= 64)
         smem[tid] += smem[tid + 32];
+        __syncwarp();
 #endif
 #if blockSize >= 32
         //if (blockSize >= 32)
         smem[tid] += smem[tid + 16];
+        __syncwarp();
 #endif
 #if blockSize >= 16
         //if (blockSize >= 16)
         smem[tid] += smem[tid + 8];
+        __syncwarp();
 #endif
 #if blockSize >= 8
         //if (blockSize >= 8)
         smem[tid] += smem[tid + 4];
+        __syncwarp();
 #endif
 #if blockSize >= 4
         //if (blockSize >= 4)
         smem[tid] += smem[tid + 2];
+        __syncwarp();
 #endif
 #if blockSize >= 2
         //if (blockSize >= 2)
         smem[tid] += smem[tid + 1];
+        __syncwarp();
 #endif
     }
     if (tid == 0) res[blockIdx.x] = ddata[0];
@@ -1496,26 +1508,32 @@ __global__ void MechanicalObjectCudaVec_vSum_kernel(int n, real* res, const real
 #if blockSize >= 64
         //if (blockSize >= 64)
         smem[tid] += smem[tid + 32];
+        __syncwarp();
 #endif
 #if blockSize >= 32
         //if (blockSize >= 32)
         smem[tid] += smem[tid + 16];
+        __syncwarp();
 #endif
 #if blockSize >= 16
         //if (blockSize >= 16)
         smem[tid] += smem[tid + 8];
+        __syncwarp();
 #endif
 #if blockSize >= 8
         //if (blockSize >= 8)
         smem[tid] += smem[tid + 4];
+        __syncwarp();
 #endif
 #if blockSize >= 4
         //if (blockSize >= 4)
         smem[tid] += smem[tid + 2];
+        __syncwarp();
 #endif
 #if blockSize >= 2
         //if (blockSize >= 2)
         smem[tid] += smem[tid + 1];
+        __syncwarp();
 #endif
     }
     if (tid == 0) res[blockIdx.x] = sdata[0];
@@ -2661,7 +2679,7 @@ void MechanicalObjectCudaRigid3d_vMEqDeriv(unsigned int size, void* res, double 
     {MechanicalObjectCudaRigid3t_vMEqDeriv_kernel<double><<< grid, threads >>>(size, (double*)res, f); mycudaDebugError("MechanicalObjectCudaRigid3t_vMEqDeriv_kernel<double>");}
 }
 
-void MechanicalObjectCudaVec2f_vEqBF(unsigned int size, void* res, const void* b, double f)
+void MechanicalObjectCudaVec2d_vEqBF(unsigned int size, void* res, const void* b, double f)
 {
     dim3 threads(BSIZE,1);
     dim3 grid((size+BSIZE-1)/BSIZE,1);
@@ -2801,7 +2819,7 @@ void MechanicalObjectCudaRigid3d_vPEqBFDeriv(unsigned int size, void* res, const
     {MechanicalObjectCudaRigid3t_vPEqBFDeriv_kernel<double><<< grid, threads >>>(size, (double*)res, (const double*)b, f); mycudaDebugError("MechanicalObjectCudaRigid3t_vPEqBFDeriv_kernel<double>");}
 }
 
-void MechanicalObjectCudaVec2f_vPEqBF2(unsigned int size, void* res1, const void* b1, double f1, void* res2, const void* b2, double f2)
+void MechanicalObjectCudaVec2d_vPEqBF2(unsigned int size, void* res1, const void* b1, double f1, void* res2, const void* b2, double f2)
 {
     dim3 threads(BSIZE,1);
     dim3 grid((size+BSIZE-1)/BSIZE,1);
