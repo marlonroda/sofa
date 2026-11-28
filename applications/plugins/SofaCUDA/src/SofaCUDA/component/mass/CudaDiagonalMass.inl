@@ -137,7 +137,7 @@ void DiagonalMass<CudaVec3dTypes>::addForce(const core::MechanicalParams* /*mpar
     //const VecCoord& x = d_x.getValue();
     //const VecDeriv& v = d_v.getValue();
 
-    Vec3d g ( this->getContext()->getGravity() );
+    type::Vec3d g ( this->getContext()->getGravity() );
     const MassVector &masses= d_vertexMass.getValue();
     DiagonalMassCuda_addForced(masses.size(),masses.deviceRead(),g.ptr(), f.deviceWrite());
 

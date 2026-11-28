@@ -60,13 +60,13 @@ using namespace sofa::gpu::cuda;
 template<>
 void MeshMatrixMass<CudaVec3fTypes>::copyVertexMass()
 {
-    type::vector<MassType>& vertexInf = *(d_vertexMass.beginEdit());
-    data.vMass.resize(m_topology->getNbPoints());
+    const auto& vertexInf = d_vertexMass.getValue();
+    const Size nbPoints = vertexInf.size();
+    if (nbPoints == 0) return;
+    data.vMass.resize(nbPoints);
 
-    for (Size i=0; i<this->m_topology->getNbPoints(); ++i)
+    for (Size i=0; i<nbPoints; ++i)
         data.vMass[i] = (float) vertexInf[i];
-
-    d_vertexMass.endEdit();
 }
 
 template<>
@@ -74,6 +74,8 @@ void MeshMatrixMass<CudaVec3fTypes>::addMDx(const core::MechanicalParams* /*mpar
 {
     VecDeriv& f = *d_f.beginEdit();
     const VecDeriv& dx = d_dx.getValue();
+    if (data.vMass.size() != dx.size())
+        copyVertexMass();
     const CudaVector<float>& vertexMass = data.vMass;
 
     MeshMatrixMassCuda_addMDx3f(dx.size(),(float) d_factor, (float) m_massLumpingCoeff, vertexMass.deviceRead() , dx.deviceRead(), f.deviceWrite());
@@ -84,6 +86,8 @@ template<>
 void MeshMatrixMass<CudaVec3fTypes>::addForce(const core::MechanicalParams* /*mparams*/, DataVecDeriv& d_f, const DataVecCoord& /* */, const DataVecDeriv& /* */)
 {
     VecDeriv& f = *d_f.beginEdit();
+    if (data.vMass.size() != f.size())
+        copyVertexMass();
     const CudaVector<float>& vertexMass = data.vMass;
     type::Vec3d g ( this->getContext()->getGravity() );
 
@@ -96,6 +100,8 @@ void MeshMatrixMass<CudaVec3fTypes>::accFromF(const core::MechanicalParams* /*mp
 {
     VecDeriv& _acc = *a.beginEdit();
     const VecDeriv& _f = f.getValue();
+    if (data.vMass.size() != _f.size())
+        copyVertexMass();
     const CudaVector<float>& vertexMass = data.vMass;
 
     MeshMatrixMassCuda_accFromF3f( vertexMass.size(), _acc.deviceWrite(), _f.deviceRead(), vertexMass.deviceRead(), (float) m_massLumpingCoeff);
@@ -109,13 +115,13 @@ void MeshMatrixMass<CudaVec3fTypes>::accFromF(const core::MechanicalParams* /*mp
 template<>
 void MeshMatrixMass<CudaVec2fTypes>::copyVertexMass()
 {
-    type::vector<MassType>& vertexInf = *(d_vertexMass.beginEdit());
-    data.vMass.resize(m_topology->getNbPoints());
+    const auto& vertexInf = d_vertexMass.getValue();
+    const Size nbPoints = vertexInf.size();
+    if (nbPoints == 0) return;
+    data.vMass.resize(nbPoints);
 
-    for (Size i=0; i<this->m_topology->getNbPoints(); ++i)
+    for (Size i=0; i<nbPoints; ++i)
         data.vMass[i] = (float) vertexInf[i];
-
-    d_vertexMass.endEdit();
 }
 
 template<>
@@ -123,6 +129,8 @@ void MeshMatrixMass<CudaVec2fTypes>::addMDx(const core::MechanicalParams* /*mpar
 {
     VecDeriv& f = *d_f.beginEdit();
     const VecDeriv& dx = d_dx.getValue();
+    if (data.vMass.size() != dx.size())
+        copyVertexMass();
     const CudaVector<float>& vertexMass = data.vMass;
 
     MeshMatrixMassCuda_addMDx2f(dx.size(),(float) d_factor, (float) m_massLumpingCoeff, vertexMass.deviceRead() , dx.deviceRead(), f.deviceWrite());
@@ -133,6 +141,8 @@ template<>
 void MeshMatrixMass<CudaVec2fTypes>::addForce(const core::MechanicalParams* /*mparams*/, DataVecDeriv& d_f, const DataVecCoord& /* */, const DataVecDeriv& /* */)
 {
     VecDeriv& f = *d_f.beginEdit();
+    if (data.vMass.size() != f.size())
+        copyVertexMass();
     const CudaVector<float>& vertexMass = data.vMass;
     type::Vec3d g ( this->getContext()->getGravity() );
 
@@ -145,6 +155,8 @@ void MeshMatrixMass<CudaVec2fTypes>::accFromF(const core::MechanicalParams* /*mp
 {
     VecDeriv& _acc = *a.beginEdit();
     const VecDeriv& _f = f.getValue();
+    if (data.vMass.size() != _f.size())
+        copyVertexMass();
     const CudaVector<float>& vertexMass = data.vMass;
 
     MeshMatrixMassCuda_accFromF2f( vertexMass.size(), _acc.deviceWrite(), _f.deviceRead(), vertexMass.deviceRead(), (float) m_massLumpingCoeff);
@@ -158,13 +170,13 @@ void MeshMatrixMass<CudaVec2fTypes>::accFromF(const core::MechanicalParams* /*mp
 template<>
 void MeshMatrixMass<CudaVec1fTypes>::copyVertexMass()
 {
-    type::vector<MassType>& vertexInf = *(d_vertexMass.beginEdit());
-    data.vMass.resize(m_topology->getNbPoints());
+    const auto& vertexInf = d_vertexMass.getValue();
+    const Size nbPoints = vertexInf.size();
+    if (nbPoints == 0) return;
+    data.vMass.resize(nbPoints);
 
-    for (Size i=0; i<this->m_topology->getNbPoints(); ++i)
+    for (Size i=0; i<nbPoints; ++i)
         data.vMass[i] = (float) vertexInf[i];
-
-    d_vertexMass.endEdit();
 }
 
 template<>
@@ -172,6 +184,8 @@ void MeshMatrixMass<CudaVec1fTypes>::addMDx(const core::MechanicalParams* /*mpar
 {
     VecDeriv& f = *d_f.beginEdit();
     const VecDeriv& dx = d_dx.getValue();
+    if (data.vMass.size() != dx.size())
+        copyVertexMass();
     const CudaVector<float>& vertexMass = data.vMass;
 
     MeshMatrixMassCuda_addMDx1f(dx.size(),(float) d_factor, (float) m_massLumpingCoeff, vertexMass.deviceRead() , dx.deviceRead(), f.deviceWrite());
@@ -182,6 +196,8 @@ template<>
 void MeshMatrixMass<CudaVec1fTypes>::addForce(const core::MechanicalParams* /*mparams*/, DataVecDeriv& d_f, const DataVecCoord& /* */, const DataVecDeriv& /* */)
 {
     VecDeriv& f = *d_f.beginEdit();
+    if (data.vMass.size() != f.size())
+        copyVertexMass();
     const CudaVector<float>& vertexMass = data.vMass;
     type::Vec3d g ( this->getContext()->getGravity() );
 
@@ -194,6 +210,8 @@ void MeshMatrixMass<CudaVec1fTypes>::accFromF(const core::MechanicalParams* /*mp
 {
     VecDeriv& _acc = *a.beginEdit();
     const VecDeriv& _f = f.getValue();
+    if (data.vMass.size() != _f.size())
+        copyVertexMass();
     const CudaVector<float>& vertexMass = data.vMass;
 
     MeshMatrixMassCuda_accFromF1f( vertexMass.size(), _acc.deviceWrite(), _f.deviceRead(), vertexMass.deviceRead(), (float) m_massLumpingCoeff);

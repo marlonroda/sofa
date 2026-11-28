@@ -85,7 +85,7 @@ __global__ void MeshMatrixMassCuda_addMDx3f_kernel(real factor, real massLumping
 }
 
 template<class real>
-__global__ void MeshMatrixMassCuda_addForce3f_kernel(int dim, real *  f, const real * vertexMass, real g_x, real g_y, real massLumpingCoeff)
+__global__ void MeshMatrixMassCuda_addForce3f_kernel(int dim, real *  f, const real * vertexMass, real g_x, real g_y, real g_z, real massLumpingCoeff)
 {
     int index = blockIdx.x * BSIZE+threadIdx.x;
     int index2 = index * 3;
@@ -93,7 +93,7 @@ __global__ void MeshMatrixMassCuda_addForce3f_kernel(int dim, real *  f, const r
     {
         f[index2+0] += vertexMass[index] * massLumpingCoeff * g_x;
         f[index2+1] += vertexMass[index] * massLumpingCoeff * g_y;
-        f[index2+2] += vertexMass[index] * massLumpingCoeff * g_y;
+        f[index2+2] += vertexMass[index] * massLumpingCoeff * g_z;
     }
 }
 
@@ -142,21 +142,21 @@ void MeshMatrixMassCuda_addMDx3f(unsigned int size, float factor, float massLump
 {
     dim3 threads(BSIZE,1);
     dim3 grid((size+BSIZE-1)/BSIZE,1);
-    {MeshMatrixMassCuda_addMDx3f_kernel<float><<< grid, threads >>>(factor, massLumpingCoeff, (const float *) vertexMass, (const float *) dx, (float*) res);    mycudaDebugError("MeshMatrixMassCuda_addMDx2f_kernel<float>");}
+    {MeshMatrixMassCuda_addMDx3f_kernel<float><<< grid, threads >>>(factor, massLumpingCoeff, (const float *) vertexMass, (const float *) dx, (float*) res);    mycudaDebugError("MeshMatrixMassCuda_addMDx3f_kernel<float>");}
 }
 
 void MeshMatrixMassCuda_addForce3f(int dim, void * f, const void * vertexMass, const double * g, float massLumpingCoeff)
 {
     dim3 threads(BSIZE,1);
     dim3 grid((dim+BSIZE-1)/BSIZE,1);
-    {MeshMatrixMassCuda_addForce3f_kernel<float><<< grid, threads >>>(dim, (float *) f, (const float *) vertexMass, g[0], g[1], massLumpingCoeff);              mycudaDebugError("MeshMatrixMassCuda_addForce2f_kernel<float>");}
+    {MeshMatrixMassCuda_addForce3f_kernel<float><<< grid, threads >>>(dim, (float *) f, (const float *) vertexMass, g[0], g[1], g[2], massLumpingCoeff);              mycudaDebugError("MeshMatrixMassCuda_addForce3f_kernel<float>");}
 }
 
 void MeshMatrixMassCuda_accFromF3f(int dim, void * acc, const void * f,  const void * vertexMass, float massLumpingCoeff)
 {
     dim3 threads(BSIZE,1);
     dim3 grid((dim+BSIZE-1)/BSIZE,1);
-    {MeshMatrixMassCuda_accFromF3f_kernel<float><<< grid, threads >>>(dim, (float *) acc, (const float *) f, (const float *) vertexMass, massLumpingCoeff);     mycudaDebugError("MeshMatrixMassCuda_accFromF2f_kernel<float>");}
+    {MeshMatrixMassCuda_accFromF3f_kernel<float><<< grid, threads >>>(dim, (float *) acc, (const float *) f, (const float *) vertexMass, massLumpingCoeff);     mycudaDebugError("MeshMatrixMassCuda_accFromF3f_kernel<float>");}
 }
 
 
@@ -300,14 +300,6 @@ __global__ void MeshMatrixMassCuda_addMDx1f_kernel(real factor, real massLumping
     __syncthreads();
 
     //LUMPING INTEGRATION METHOD-------------------------------
-    res[index+tx] += s_dx[tx] * s_vertexMass[tx] * massLumpingCoeff * factor;
-
-    //__syncthreads();
-
-    s_dx[tx] = dx[index+tx];
-
-    //__syncthreads();
-
     res[index+tx] += s_dx[tx] * s_vertexMass[tx] * massLumpingCoeff * factor;
 }
 
