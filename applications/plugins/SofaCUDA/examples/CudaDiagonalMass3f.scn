@@ -14,7 +14,7 @@
         <TetrahedronSetTopologyContainer name="topo" src="@meshLoader" />
         <MechanicalObject template="CudaVec3f" name="dofs" src="@meshLoader" />
         <TetrahedronSetGeometryAlgorithms template="CudaVec3f" name="GeomAlgo" />
-        <DiagonalMass template="CudaVec3f"  name="DiagonalMass" massDensity="1" />
+        <DiagonalMass template="CudaVec3f,CudaVec3f"  name="DiagonalMass" massDensity="1" />
         <MeshSpringForceField template="CudaVec3f" name="FEM" tetrahedraStiffness="10000"/>
         <FixedProjectiveConstraint  name="FixedProjectiveConstraint" indices="3 39 64" />
         <Node name="Visu" tags="Visual" gravity="0 -9.81 0">

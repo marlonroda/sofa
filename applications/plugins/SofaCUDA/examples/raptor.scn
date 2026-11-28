@@ -1,8 +1,10 @@
-<Node name="root" dt="0.04" showBehaviorModels="0" showCollisionModels="0" showMappings="0" showForceFields="1">
+<Node name="root" dt="0.04">
+    <VisualStyle displayFlags="hideBehaviorModels hideCollisionModels hideMappings showForceFields" />
+    <DefaultAnimationLoop/>
+    <RequiredPlugin name="Sofa.Component.Engine.Select"/> <!-- Needed to use components [BoxROI] -->
     <RequiredPlugin name="Sofa.Component.Engine.Transform"/> <!-- Needed to use components [IndexValueMapper] -->
     <RequiredPlugin name="Sofa.Component.IO.Mesh"/> <!-- Needed to use components [MeshVTKLoader] -->
-    <RequiredPlugin name="Sofa.Component.LinearSolver.Iterative"/> <!-- Needed to use components [PCGLinearSolver] -->
-    <RequiredPlugin name="Sofa.Component.LinearSolver.Preconditioner"/> <!-- Needed to use components [JacobiPreconditioner] -->
+    <RequiredPlugin name="Sofa.Component.LinearSolver.Iterative"/> <!-- Needed to use components [CGLinearSolver] -->
     <RequiredPlugin name="Sofa.Component.Mapping.Linear"/> <!-- Needed to use components [IdentityMapping] -->
     <RequiredPlugin name="Sofa.Component.ODESolver.Backward"/> <!-- Needed to use components [EulerImplicitSolver] -->
     <RequiredPlugin name="Sofa.Component.StateContainer"/> <!-- Needed to use components [MechanicalObject] -->
@@ -15,9 +17,7 @@
     <MeshVTKLoader name="volume" filename="mesh/raptorTetra_12580.vtu" onlyAttachedPoints="true" />
 <!--    <MeshOBJLoader name="surface" filename="mesh/raptor8k1.obj" />-->
     <EulerImplicitSolver rayleighStiffness="0.1" rayleighMass="0.1" />
-<!--    <CGLinearSolver iterations="30" tolerance="1e-10" threshold="1e-10"/>-->
-        <PCGLinearSolver iterations="30" tolerance="1e-10" preconditioner="@precond" />
-	<JacobiPreconditioner template="CudaDiagonalMatrixf" name="precond" />
+    <CGLinearSolver iterations="30" tolerance="1e-10" threshold="1e-10"/>
     <MeshTopology src="@volume" />
 	<MechanicalObject template="CudaVec3f" />
 
@@ -25,8 +25,8 @@
 
 	<BoxROI name="box0" box="-2.2 -1 -10 2.2  10  10" drawBoxes="1" />
 	<BoxROI name="box1" box="-2.2 -1  -1 2.2 2.5 1.5" drawBoxes="1" />
-	<IndexValueMapper name="ind_box0"                                      indices="@box0.tetrahedronIndices" value="2500" />
-	<IndexValueMapper name="ind_box1" inputValues="@ind_box0.outputValues" indices="@box1.tetrahedronIndices" value="10000" />
+	<IndexValueMapper template="CudaVec3f" name="ind_box0"                                      indices="@box0.tetrahedronIndices" value="2500" />
+	<IndexValueMapper template="CudaVec3f" name="ind_box1" inputValues="@ind_box0.outputValues" indices="@box1.tetrahedronIndices" value="10000" />
 
 	<TetrahedronFEMForceField name="FEM" youngModulus="@ind_box1.outputValues" poissonRatio="0.4" listening="true" />
 
@@ -34,9 +34,9 @@
 	<FixedProjectiveConstraint indices="@box3.indices" />
 
 	<BoxROI name="boxF" box="-2.2 -1 6.88 2.2  10  10" drawBoxes="true" />
-    <ConstantForceField points="@boxF.indices" force="7.5 -6.63 -15" showArrowSize="0.1" />
+    <ConstantForceField indices="@boxF.indices" forces="7.5 -6.63 -15" showArrowSize="0.1" />
 
-	<PlaneForceField normal="0 1 0" d="-0.2" stiffness="100"  draw="1" drawSize="20" />
+	<PlaneForceField normal="0 1 0" d="-0.2" stiffness="100"  showPlane="1" showPlaneSize="20" />
 	<Node name="Surf">
 	  <MeshTopology filename="mesh/raptor_35kp.obj"/>
 	  <MechanicalObject name="Visual" template="CudaVec3f" />
